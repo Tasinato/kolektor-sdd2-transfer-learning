@@ -66,28 +66,64 @@ As máscaras **não são entradas da rede classificadora**: elas fornecem os ró
 
 Não foi encontrada sobreposição de duplicatas exatas entre os conjuntos na verificação realizada. Os pesos de classe aproximados são 0,559 (negativa) e 4,731 (positiva), obtidos a partir do treino.
 
-## 4. Arquiteturas comparadas
+## 4. Arquiteturas e estratégias de treinamento comparadas
 
-| Modelo | Arquitetura | Inicialização | Estratégia |
-|---|---|---|---|
-| A | CNN de referência | Aleatória | Treinamento do zero |
-| B | VGG16 + nova cabeça classificadora | ImageNet | Base congelada; treinamento da cabeça |
-| C | VGG16 + mesma cabeça classificadora de B | Aleatória | Treinamento integral do zero |
+O experimento utiliza três modelos de classificação binária, todos com saída **Softmax de dois neurônios** (classes `sem_defeito` e `com_defeito`). Os pesos das novas camadas densas são inicializados aleatoriamente; nenhum classificador treinado é compartilhado entre os modelos.
 
-No modelo B, a base convolucional pré-treinada reaproveita representações visuais já aprendidas. A cabeça de classificação é ajustada às duas classes do dataset de destino. A comparação B × C mantém a arquitetura e a cabeça, mas altera simultaneamente a inicialização e o congelamento; portanto, não isola exclusivamente o efeito dos pesos pré-treinados.
+| Modelo | Arquitetura | Inicialização da base | Inicialização do classificador | Estratégia de treinamento | Parâmetros totais | Parâmetros treináveis |
+|---|---|---|---|---|---:|---:|
+| A — CNN de referência | CNN própria com 4 blocos convolucionais | Aleatória | Aleatória | Todas as camadas treináveis, sem Transfer Learning | 249.218 | 249.218 |
+| B — VGG16 com Transfer Learning | VGG16 sem classificador original + cabeça binária própria | ImageNet | Aleatória | Base convolucional congelada; somente a nova cabeça é treinada | 14.747.650 | 32.962 |
+| C — VGG16 do zero | Mesma arquitetura de B, com instância independente | Aleatória (`weights=None`) | Aleatória | Base e cabeça treinadas integralmente, sem Transfer Learning | 14.747.650 | 14.747.650 |
 
-### Configuração inicial do experimento
+Os números correspondem à arquitetura implementada no notebook e não são resultados de desempenho. No modelo B, 14.714.688 parâmetros da base convolucional permanecem congelados.
 
-| Hiperparâmetro | Valor |
+### Modelo A — CNN de referência (baseline)
+
+- Quatro blocos Conv2D (32, 64, 128 e 128 filtros, kernels 3 × 3, ReLU e MaxPooling).
+- Global Average Pooling, Dropout de 30%, Dense(64, ReLU) e Dense(2, Softmax).
+- Entrada RGB normalizada para [0, 1].
+- Treinamento integral a partir de pesos aleatórios.
+
+### Modelo B — VGG16 com Transfer Learning (extração de características)
+
+- Base convolucional VGG16 de 13 camadas convolucionais, carregada com `weights='imagenet'` e `include_top=False`.
+- A base permanece congelada (`trainable=False`).
+- Nova cabeça: Global Average Pooling → Dropout(0,3) → Dense(64, ReLU) → Dense(2, Softmax).
+- Treina exclusivamente os parâmetros da cabeça. Trata-se de **extração de características com Transfer Learning**, não de fine-tuning da base.
+
+### Modelo C — VGG16 sem Transfer Learning
+
+- A mesma arquitetura convolucional e a mesma estrutura da cabeça do modelo B, porém criadas como uma instância independente.
+- Base convolucional inicializada com `weights=None` e cabeça também inicializada aleatoriamente. Não são reutilizados os pesos treinados de B.
+- Todas as camadas com pesos são treináveis, incluindo a base convolucional.
+
+Nos modelos B e C é utilizado o mesmo pré-processamento `keras.applications.vgg16.preprocess_input` (entrada RGB com valores de 0 a 255, conversão para BGR e subtração das médias de canais utilizadas no ImageNet).
+
+### Interpretação da comparação
+
+- **A × B:** compara uma CNN simples treinada do zero com uma VGG16 pré-treinada utilizada como extratora de características. Arquitetura, inicialização, pré-processamento e estratégia de treinamento diferem.
+- **B × C:** compara duas estratégias usando a mesma arquitetura (Transfer Learning com base congelada versus treinamento integral a partir de pesos aleatórios). **Não isola exclusivamente o efeito da inicialização**, pois o congelamento também muda.
+- Para isolar o efeito dos pesos do ImageNet, seria necessário um experimento adicional com VGG16 inicializada no ImageNet e integralmente treinável, comparada à VGG16 aleatória também integralmente treinável.
+
+### Configuração efetivamente utilizada nesta execução
+
+| Configuração | Valor |
 |---|---|
-| Resolução | 224 × 224 × 3 |
+| Entrada | 224 × 224 × 3 (RGB; proporção preservada com preenchimento) |
 | Batch size | 16 |
 | Épocas máximas por modelo | 10 |
-| Otimizador | Adam |
-| Semente | 42 |
-| Early stopping | Habilitado |
-| Ambiente | Google Colab / Python / TensorFlow / Keras |
-| Dispositivo inicialmente observado | CPU |
+| Otimizador | Adam, fixado para os três modelos |
+| Learning rate | 0,001 |
+| Função de perda | Sparse Categorical Crossentropy |
+| Semente aleatória | 42 |
+| Early Stopping | Monitor: `val_loss`; paciência: 3 épocas; restauração dos melhores pesos |
+| Aumento de dados | Reflexão horizontal e rotação aleatória (até aproximadamente ±9°), somente no treino |
+| Pesos de classe | Aproximadamente 0,559 para sem defeito e 4,731 para com defeito; estimados no treino |
+| Ambiente observado | Google Colab / Python / TensorFlow 2.22.0 / Keras |
+| Dispositivo observado | CPU; nenhuma GPU detectada (`GPU: []`) |
+
+O Adam é uma escolha inicial controlada, **não um otimizador comprovadamente ótimo** para este dataset. Uma comparação com SGD, RMSprop e AdamW, ou uma busca com Optuna, constitui uma etapa experimental adicional e ainda não foi executada. A seleção nessa etapa deverá usar apenas a validação, preservando o teste oficial para avaliação final.
 
 ## 5. Avaliação
 
