@@ -1,0 +1,32 @@
+# Dados locais e arquivos baixados
+data/
+datasets/
+DataSetsNaval/
+KolektorSDD2/
+*.zip
+*.tar.gz
+
+# Pesos e checkpoints
+*.keras
+*.h5
+*.hdf5
+*.ckpt*
+checkpoints/
+saved_model/
+
+# Python e notebooks
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Arquivos temporários / credenciais
+.DS_Store
+Thumbs.db
+*.log
+credentials.json
+token.json
