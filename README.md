@@ -3,7 +3,7 @@
 > Projeto prático do desafio **Treinamento de Redes Neurais com Transfer Learning**, da DIO.  
 > Autor: **Rafael Tasinato** · [GitHub](https://github.com/Tasinato)
 
-**Status:** experimento em execução no Google Colab. A obtenção e a preparação dos dados foram concluídas; a avaliação final ainda está pendente.
+**Status:** experimento em execução no Google Colab. A obtenção e a preparação dos dados foram concluídas; a avaliação final ainda está pendente. Na última verificação, a CNN de referência havia concluído as 10 épocas, e o modelo C estava em treinamento na CPU.
 
 ## 1. Contexto e objetivo
 
@@ -20,11 +20,22 @@ Este é um **experimento educacional de classificação visual**, não um métod
 
 Foi utilizado o **Kolektor Surface-Defect Dataset 2 (KolektorSDD2)**, disponibilizado pelo ViCoS Lab. As imagens industriais possuem anotações espaciais oficiais dos defeitos.
 
-- [Página oficial e download](https://www.vicos.si/Downloads/KolektorSDD2/)
+- [Página oficial e download](https://www.vicos.si/resources/kolektorsdd2/)
 - [Licença do conjunto de dados: CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 - Referência complementar consultada durante a busca por bases industriais: [MVIT_metal_datasets](https://github.com/clovermini/MVIT_metal_datasets) (não foi a fonte do dataset utilizado).
 
-O download e a extração foram realizados no Colab. Cada imagem é associada à máscara correspondente. A classe positiva é atribuída quando a máscara apresenta pixels de defeito; uma máscara vazia representa a classe negativa. Dois arquivos adicionais não pareados segundo a nomenclatura esperada foram excluídos da seleção. A contagem validada coincide com a divisão oficial.
+O download e a extração foram realizados no Colab. Cada imagem canônica é associada à máscara correspondente (`<identificador>_GT.png`). A classe positiva é atribuída quando a máscara apresenta pixels de defeito; uma máscara vazia representa a classe negativa.
+
+### Auditoria dos arquivos extras
+
+O relatório inicial identificou dois arquivos com o sufixo `(copy)` no conjunto de treinamento:
+
+| Arquivo extra | Tipo identificado pela nomenclatura | Original esperado |
+|---|---|---|
+| `train/10301 (copy).png` | Imagem extra | `train/10301.png` |
+| `train/10301_GT (copy).png` | Máscara extra | `train/10301_GT.png` |
+
+A regra inicial identificava erroneamente a máscara extra como uma imagem sem máscara, porque seu nome não terminava diretamente em `_GT`. Os dois arquivos já estavam excluídos da seleção e não foram apagados; a contagem de pares validada coincide com a divisão oficial. O código de pareamento foi corrigido para distinguir cópias de imagens e máscaras, auditar pares canônicos ausentes e comparar SHA-256 com os originais esperados. A nova auditoria foi validada com dados sintéticos; sua execução no dataset real permanece pendente até o término do treinamento atual. Não se afirma ainda que os arquivos extras sejam duplicatas byte a byte.
 
 | Conjunto | Sem defeito | Com defeito | Total |
 |---|---:|---:|---:|
@@ -36,7 +47,7 @@ As máscaras **não são entradas da rede classificadora**: elas fornecem os ró
 
 ## 3. Metodologia experimental
 
-1. Baixar o dataset oficial e verificar integridade, pareamento imagem/máscara e classes.
+1. Baixar o dataset oficial, verificar pareamento imagem/máscara e classes, e auditar arquivos extras pela nomenclatura e pelo hash SHA-256.
 2. Verificar duplicatas exatas por hash e evitar sobreposição de imagens idênticas entre os subconjuntos.
 3. Preservar a divisão oficial de teste. Subdividir somente o treino oficial, de forma estratificada, em 80% para treino e 20% para validação.
 4. Redimensionar as imagens com preenchimento para 224 × 224, preservando a proporção original; utilizar dados RGB e pré-processamento adequado à arquitetura.
@@ -86,7 +97,8 @@ Serão apresentados:
 
 - Acurácia no teste e curvas de acurácia por época (treino e validação).
 - Curvas da função de perda (loss).
-- Precisão, recall e F1-score por classe, macro-F1 e matrizes de confusão.
+- Acurácia balanceada, precisão, recall e F1-score por classe, macro-F1 e matrizes de confusão.
+- Average Precision (AP) e curvas Precision–Recall para a classe minoritária.
 - Tempo de treinamento, épocas executadas, parâmetros totais e treináveis.
 - Visualizações Grad-CAM sobre as imagens e respectivas máscaras.
 
@@ -94,11 +106,11 @@ O recall da classe positiva merece atenção particular: falsos negativos corres
 
 ### Resultados finais
 
-| Modelo | Acurácia | Precisão (defeito) | Recall (defeito) | F1 (defeito) | Macro-F1 | Tempo | Parâmetros treináveis |
-|---|---|---|---|---|---|---|---|
-| A | — | — | — | — | — | — | — |
-| B | — | — | — | — | — | — | — |
-| C | — | — | — | — | — | — | — |
+| Modelo | Acurácia | Acurácia balanceada | Precisão (defeito) | Recall (defeito) | F1 (sem defeito) | F1 (defeito) | Macro-F1 | AP | Tempo | Épocas | Parâmetros totais | Parâmetros treináveis |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | — | — | — | — | — | — | — | — | — | — | — | — |
+| B | — | — | — | — | — | — | — | — | — | — | — | — |
+| C | — | — | — | — | — | — | — | — | — | — | — | — |
 
 Os campos acima serão preenchidos exclusivamente após a execução e avaliação efetivas. Não representam valores estimados.
 Veja o [registro de resultados](results/README.md).
@@ -117,7 +129,7 @@ O mapa de relevância é uma explicação aproximada da classificação e **não
 4. Execute os modelos A, B e C na ordem especificada, preservando os pesos e históricos de cada modelo.
 5. Execute a avaliação e a comparação Grad-CAM.
 
-As imagens e os pesos de rede não serão redistribuídos neste repositório. Obtenha o dataset na página oficial e observe sua licença. Para repetir a medição de tempo, registre também o dispositivo e as versões das bibliotecas utilizadas; alterar CPU/GPU ou batch size pode afetar a comparação.
+As imagens e os pesos de rede não serão redistribuídos neste repositório. Obtenha o dataset na página oficial e observe sua licença. Para repetir a medição de tempo, registre também o dispositivo e as versões das bibliotecas utilizadas; alterar CPU/GPU ou batch size pode afetar a comparação. A VGG16 treinada integralmente é computacionalmente mais exigente: recomenda-se GPU para novas execuções e o mesmo tipo de dispositivo para os três modelos quando comparar tempos. Não se deve trocar o dispositivo durante uma execução sem registrar a alteração.
 
 ## 8. Organização do repositório
 
@@ -140,12 +152,12 @@ As imagens e os pesos de rede não serão redistribuídos neste repositório. Ob
 
 ## 10. Referências
 
-1. BOŽIČ, J.; TABERNIK, D.; SKOČAJ, D. *Mixed supervision for surface-defect detection: from weakly to fully supervised learning*. Computers in Industry, 2021. [Dataset e referência oficial](https://www.vicos.si/Downloads/KolektorSDD2/).
+1. BOŽIČ, J.; TABERNIK, D.; SKOČAJ, D. *Mixed supervision for surface-defect detection: from weakly to fully supervised learning*. Computers in Industry, v. 129, 103459, 2021. [DOI: 10.1016/j.compind.2021.103459](https://doi.org/10.1016/j.compind.2021.103459).
 2. SIMONYAN, K.; ZISSERMAN, A. *Very Deep Convolutional Networks for Large-Scale Image Recognition*. 2014. [arXiv:1409.1556](https://arxiv.org/abs/1409.1556).
 3. SELVARAJU, R. R. et al. *Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization*. 2017. [arXiv:1610.02391](https://arxiv.org/abs/1610.02391).
 4. Keras. [Transfer learning & fine-tuning](https://keras.io/guides/transfer_learning/).
 5. Scikit-learn. [Common pitfalls and recommended practices](https://scikit-learn.org/stable/common_pitfalls.html).
-6. DIO. [Notebook de referência do desafio](https://colab.research.google.com/github/kylemath/ml4a-guides/blob/master/notebooks/transfer-learning.ipynb).
+6. ML4A GUIDES. [Notebook de Transfer Learning indicado no desafio da DIO](https://colab.research.google.com/github/kylemath/ml4a-guides/blob/master/notebooks/transfer-learning.ipynb).
 
 ---
 Projeto educacional | Rafael Tasinato
