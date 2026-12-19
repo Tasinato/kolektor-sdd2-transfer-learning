@@ -1,2 +1,151 @@
-# kolektor-sdd2-transfer-learning
-Desafio DIO: inspeção visual de superfícies industriais com CNN, VGG16 e Transfer Learning no dataset KolektorSDD2.
+# KolektorSDD2 — Transfer Learning para inspeção visual industrial
+
+> Projeto prático do desafio **Treinamento de Redes Neurais com Transfer Learning**, da DIO.  
+> Autor: **Rafael Tasinato** · [GitHub](https://github.com/Tasinato)
+
+**Status:** experimento em execução no Google Colab. A obtenção e a preparação dos dados foram concluídas; a avaliação final ainda está pendente.
+
+## 1. Contexto e objetivo
+
+O controle de qualidade industrial pode se beneficiar de técnicas de visão computacional para identificar superfícies com possíveis defeitos. Este projeto aplica aprendizado profundo à classificação binária de imagens industriais, substituindo o exemplo de gatos e cachorros do desafio por duas classes de interesse:
+
+- `sem_defeito` (0)
+- `com_defeito` (1)
+
+O objetivo é investigar se uma rede VGG16 pré-treinada no ImageNet, utilizada como extratora de características, oferece vantagens frente ao treinamento a partir de pesos aleatórios, em desempenho preditivo e custo computacional.
+
+Este é um **experimento educacional de classificação visual**, não um método certificado de inspeção de estruturas nem uma validação específica para tubos ou componentes navais.
+
+## 2. Banco de dados
+
+Foi utilizado o **Kolektor Surface-Defect Dataset 2 (KolektorSDD2)**, disponibilizado pelo ViCoS Lab. As imagens industriais possuem anotações espaciais oficiais dos defeitos.
+
+- [Página oficial e download](https://www.vicos.si/Downloads/KolektorSDD2/)
+- [Licença do conjunto de dados: CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+- Referência complementar consultada durante a busca por bases industriais: [MVIT_metal_datasets](https://github.com/clovermini/MVIT_metal_datasets) (não foi a fonte do dataset utilizado).
+
+O download e a extração foram realizados no Colab. Cada imagem é associada à máscara correspondente. A classe positiva é atribuída quando a máscara apresenta pixels de defeito; uma máscara vazia representa a classe negativa. Dois arquivos adicionais não pareados segundo a nomenclatura esperada foram excluídos da seleção. A contagem validada coincide com a divisão oficial.
+
+| Conjunto | Sem defeito | Com defeito | Total |
+|---|---:|---:|---:|
+| Treinamento oficial | 2.085 | 246 | 2.331 |
+| Teste oficial | 894 | 110 | 1.004 |
+| **Total** | **2.979** | **356** | **3.335** |
+
+As máscaras **não são entradas da rede classificadora**: elas fornecem os rótulos binários e, posteriormente, uma referência espacial para a análise Grad-CAM.
+
+## 3. Metodologia experimental
+
+1. Baixar o dataset oficial e verificar integridade, pareamento imagem/máscara e classes.
+2. Verificar duplicatas exatas por hash e evitar sobreposição de imagens idênticas entre os subconjuntos.
+3. Preservar a divisão oficial de teste. Subdividir somente o treino oficial, de forma estratificada, em 80% para treino e 20% para validação.
+4. Redimensionar as imagens com preenchimento para 224 × 224, preservando a proporção original; utilizar dados RGB e pré-processamento adequado à arquitetura.
+5. Utilizar o conjunto de treinamento para estimar pesos de classe e reduzir a influência do desequilíbrio; aplicar transformações de aumento de dados apenas durante o treinamento.
+6. Treinar três modelos com o mesmo protocolo de dados e avaliar todos no teste reservado.
+7. Interpretar o modelo transferido com Grad-CAM e confrontar visualmente as regiões salientadas com as máscaras oficiais.
+
+### Divisão efetivamente utilizada
+
+| Subconjunto | Sem defeito | Com defeito | Total |
+|---|---:|---:|---:|
+| Treino | 1.667 | 197 | 1.864 |
+| Validação | 418 | 49 | 467 |
+| Teste | 894 | 110 | 1.004 |
+| **Total** | **2.979** | **356** | **3.335** |
+
+Não foi encontrada sobreposição de duplicatas exatas entre os conjuntos na verificação realizada. Os pesos de classe aproximados são 0,559 (negativa) e 4,731 (positiva), obtidos a partir do treino.
+
+## 4. Arquiteturas comparadas
+
+| Modelo | Arquitetura | Inicialização | Estratégia |
+|---|---|---|---|
+| A | CNN de referência | Aleatória | Treinamento do zero |
+| B | VGG16 + nova cabeça classificadora | ImageNet | Base congelada; treinamento da cabeça |
+| C | VGG16 + mesma cabeça classificadora de B | Aleatória | Treinamento integral do zero |
+
+No modelo B, a base convolucional pré-treinada reaproveita representações visuais já aprendidas. A cabeça de classificação é ajustada às duas classes do dataset de destino. A comparação B × C mantém a arquitetura e a cabeça, mas altera simultaneamente a inicialização e o congelamento; portanto, não isola exclusivamente o efeito dos pesos pré-treinados.
+
+### Configuração inicial do experimento
+
+| Hiperparâmetro | Valor |
+|---|---|
+| Resolução | 224 × 224 × 3 |
+| Batch size | 16 |
+| Épocas máximas por modelo | 10 |
+| Otimizador | Adam |
+| Semente | 42 |
+| Early stopping | Habilitado |
+| Ambiente | Google Colab / Python / TensorFlow / Keras |
+| Dispositivo inicialmente observado | CPU |
+
+## 5. Avaliação
+
+A seleção e o acompanhamento do treinamento usam a validação; o teste oficial é reservado à avaliação final. A distribuição de classes é desequilibrada: um classificador que previsse sempre a classe negativa acertaria 894/1.004 = **89,04%** das imagens de teste, sem detectar defeito algum. Por isso, acurácia isolada é insuficiente.
+
+Serão apresentados:
+
+- Acurácia no teste e curvas de acurácia por época (treino e validação).
+- Curvas da função de perda (loss).
+- Precisão, recall e F1-score por classe, macro-F1 e matrizes de confusão.
+- Tempo de treinamento, épocas executadas, parâmetros totais e treináveis.
+- Visualizações Grad-CAM sobre as imagens e respectivas máscaras.
+
+O recall da classe positiva merece atenção particular: falsos negativos correspondem a imagens com defeito classificadas como sem defeito. Macro-F1 atribui peso igual às duas classes.
+
+### Resultados finais
+
+| Modelo | Acurácia | Precisão (defeito) | Recall (defeito) | F1 (defeito) | Macro-F1 | Tempo | Parâmetros treináveis |
+|---|---|---|---|---|---|---|---|
+| A | — | — | — | — | — | — | — |
+| B | — | — | — | — | — | — | — |
+| C | — | — | — | — | — | — | — |
+
+Os campos acima serão preenchidos exclusivamente após a execução e avaliação efetivas. Não representam valores estimados.
+Veja o [registro de resultados](results/README.md).
+
+## 6. Interpretabilidade: Grad-CAM
+
+O Grad-CAM utiliza gradientes relacionados à classe de interesse para gerar um mapa de relevância espacial a partir de uma camada convolucional. No experimento, será aplicado ao modelo B para investigar regiões que influenciam a previsão de defeito. A sobreposição do mapa com a imagem e a máscara oficial auxilia na análise de concordância visual.
+
+O mapa de relevância é uma explicação aproximada da classificação e **não equivale a uma máscara de segmentação**. Uma análise quantitativa de IoU/Dice exigiria a definição de um protocolo explícito de limiarização e avaliação.
+
+## 7. Como reproduzir
+
+1. Abra o notebook do projeto no [Google Colab](https://colab.research.google.com/).
+2. Utilize o notebook `KolektorSDD2_Transfer_Learning.ipynb`, que será incorporado ao repositório após a consolidação da versão executada.
+3. Configure o ambiente de execução, monte o Google Drive quando solicitado e execute as células de preparação dos dados.
+4. Execute os modelos A, B e C na ordem especificada, preservando os pesos e históricos de cada modelo.
+5. Execute a avaliação e a comparação Grad-CAM.
+
+As imagens e os pesos de rede não serão redistribuídos neste repositório. Obtenha o dataset na página oficial e observe sua licença. Para repetir a medição de tempo, registre também o dispositivo e as versões das bibliotecas utilizadas; alterar CPU/GPU ou batch size pode afetar a comparação.
+
+## 8. Organização do repositório
+
+- `README.md`: documentação técnica e metodologia.
+- `notebooks/`: notebook experimental (publicação pendente).
+- `results/`: registro de métricas, gráficos e artefatos de avaliação.
+- `images/`: capturas e visualizações relevantes, observadas as permissões do dataset.
+- `.gitignore`: exclusão de dados locais, arquivos grandes e temporários.
+
+## 9. Aprendizados e próximos passos
+
+- [x] Seleção de um dataset industrial com anotações e divisão oficial.
+- [x] Validação dos dados, estratificação e tratamento do desequilíbrio.
+- [x] Implementação do protocolo comparativo em Python / Keras.
+- [ ] Concluir os três treinamentos.
+- [ ] Consolidar resultados do teste e curvas de aprendizagem.
+- [ ] Interpretar o modelo com Grad-CAM em relação às máscaras oficiais.
+- [ ] Publicar o notebook e a análise final.
+- [ ] Entregar o link na plataforma DIO.
+
+## 10. Referências
+
+1. BOŽIČ, J.; TABERNIK, D.; SKOČAJ, D. *Mixed supervision for surface-defect detection: from weakly to fully supervised learning*. Computers in Industry, 2021. [Dataset e referência oficial](https://www.vicos.si/Downloads/KolektorSDD2/).
+2. SIMONYAN, K.; ZISSERMAN, A. *Very Deep Convolutional Networks for Large-Scale Image Recognition*. 2014. [arXiv:1409.1556](https://arxiv.org/abs/1409.1556).
+3. SELVARAJU, R. R. et al. *Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization*. 2017. [arXiv:1610.02391](https://arxiv.org/abs/1610.02391).
+4. Keras. [Transfer learning & fine-tuning](https://keras.io/guides/transfer_learning/).
+5. Scikit-learn. [Common pitfalls and recommended practices](https://scikit-learn.org/stable/common_pitfalls.html).
+6. DIO. [Notebook de referência do desafio](https://colab.research.google.com/github/kylemath/ml4a-guides/blob/master/notebooks/transfer-learning.ipynb).
+
+---
+Projeto educacional | Rafael Tasinato
