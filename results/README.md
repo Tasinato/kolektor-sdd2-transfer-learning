@@ -1,31 +1,41 @@
-# Registro dos resultados experimentais
+# Resultados do teste oficial
 
-**Estado atual:** avaliação final pendente. Este diretório será atualizado com resultados efetivamente observados no notebook.
+[Voltar ao projeto](../README.md) · [Tabela completa](metricas.csv)
 
-## Protocolo de registro
+Execução de 21/12/2026 no Colab com GPU T4. A decisão usa a classe com maior saída do softmax. As contagens abaixo consideram a presença de defeito como classe positiva.
 
-| Item | CNN (A) | VGG16 ImageNet (B) | VGG16 aleatória (C) |
-|---|---|---|---|
-| Dispositivo | CPU (início confirmado) | A registrar | A registrar |
-| Épocas executadas | — | — | — |
-| Tempo total (s) | — | — | — |
-| Parâmetros totais | — | — | — |
-| Parâmetros treináveis | — | — | — |
-| Acurácia no teste | — | — | — |
-| F1 sem defeito | — | — | — |
-| F1 com defeito | — | — | — |
-| Macro-F1 | — | — | — |
-| Recall com defeito | — | — | — |
+| Modelo | Defeitos detectados | Defeitos perdidos | Alarmes falsos | Peças sem defeito classificadas corretamente |
+|---|---:|---:|---:|---:|
+| CNN do zero | 0 | 110 | 0 | 894 |
+| VGG16 congelada | 79 | 31 | 42 | 852 |
+| VGG16 do zero | 73 | 37 | 51 | 843 |
 
-## Evidências a incorporar
+![Matrizes de confusão](matrizes.png)
 
-- [ ] Histórico de treinamento e validação (accuracy/loss por época).
-- [ ] Relatórios de classificação por modelo, com precisão, recall, F1 e suporte.
-- [ ] Matrizes de confusão no mesmo conjunto de teste.
-- [ ] Comparação de tempo, parâmetros e épocas executadas.
-- [ ] Grad-CAM do modelo B e comparação qualitativa com máscaras oficiais.
-- [ ] Discussão dos falsos positivos, falsos negativos e limitações.
+A VGG16 congelada sinalizou 121 imagens, das quais 79 tinham defeito, uma precisão de 65,29%. Os 31 defeitos perdidos representam 28,18% dos casos positivos. Se o custo de deixar um defeito passar for elevado, uma próxima etapa é escolher um limiar na validação e medir o efeito sobre os alarmes falsos em dados independentes.
 
-Os resultados não devem ser preenchidos a partir de valores inventados ou extrapolações das épocas iniciais. O conjunto oficial de teste deve permanecer reservado para a avaliação final. Imagens derivadas do dataset, quando divulgadas, devem respeitar a licença e a atribuição do ViCoS Lab / Kolektor Group.
+![Precisão e recall](precisao_recall.png)
 
-[Voltar à metodologia](../README.md)
+## Treinamento e seleção de pesos
+
+| Modelo | Melhor época | Épocas executadas | Parâmetros treináveis | Macro-F1 |
+|---|---:|---:|---:|---:|
+| A | 1 | 11 | 249.218 | 47,10% |
+| B | 16 | 26 | 32.962 | 82,15% |
+| C | 7 | 17 | 14.747.650 | 78,72% |
+
+O modelo C teve a menor perda de validação (0,3396), enquanto B obteve a maior AP no teste. A perda mede a qualidade das probabilidades atribuídas às classes e a AP avalia a ordenação dos exemplos pelo escore de defeito.
+
+![Curvas de treino e validação](curvas.png)
+
+![Taxas de aprendizagem](taxas.png)
+
+![Desempenho e duração](comparacao.png)
+
+## Inspeção visual com Grad-CAM
+
+Cada linha mostra a imagem, a máscara oficial sobreposta e as regiões associadas ao escore de defeito da VGG16 congelada. Os quatro exemplos foram sorteados por classe com semente 42. A comparação é qualitativa e não comprova a precisão da localização.
+
+![Grad-CAM e máscaras de referência](gradcam.png)
+
+Imagens adaptadas do [KolektorSDD2](https://www2.vicos.si/resources/kolektorsdd2/), ViCoS Lab e Kolektor Group, sob [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).

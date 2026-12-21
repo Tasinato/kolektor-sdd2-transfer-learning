@@ -1,0 +1,4 @@
+Modelo,Melhor época,Menor val_loss,FN,FP,Acurácia,Acurácia balanceada,Average Precision (AP),Precisão - defeito,Recall - defeito,F1 - sem defeito,F1 - defeito,Macro-F1,Tempo (s),Épocas executadas,Parâmetros totais,Parâmetros treináveis
+A · CNN do zero,1,0.691344,110,0,0.890438,0.500000,0.391897,0.000000,0.000000,0.942044,0.000000,0.471022,147.7,11,249218,249218
+B · VGG16 congelada,16,0.365995,31,42,0.927291,0.835601,0.747706,0.652893,0.718182,0.958920,0.683983,0.821451,353.3,26,14747650,32962
+C · VGG16 do zero,7,0.339642,37,51,0.912351,0.803295,0.698837,0.588710,0.663636,0.950395,0.623932,0.787163,532.0,17,14747650,14747650
