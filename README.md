@@ -53,3 +53,15 @@ A comparação entre B e C altera a inicialização e o congelamento da base ao 
 - Simonyan e Zisserman (2015). [VGG16](https://arxiv.org/abs/1409.1556).
 - Selvaraju et al. (2017). [Grad-CAM](https://doi.org/10.1109/ICCV.2017.74).
 - [Tutorial de Transfer Learning indicado pela DIO](https://github.com/kylemath/ml4a-guides/blob/master/notebooks/transfer-learning.ipynb).
+
+## Auditoria complementar sem retreinamento
+
+| Modelo | Especificidade | MCC |
+|---|---:|---:|
+| A · CNN do zero | 100.00% | 0.0000 |
+| B · VGG16 congelada | 95.30% | 0.6439 |
+| C · VGG16 do zero | 94.30% | 0.5758 |
+
+Execute somente a seção 9 do notebook: cálculo em Python puro, testes de casos extremos, validação com Scikit-learn e gráfico complementar com Matplotlib. Não requer GPU, dataset ou retreinamento. As métricas originais, incluindo AP, permanecem inalteradas. Precisão e MCC indefinidos recebem zero por convenção.
+
+Referências: [Matthews (1975)](https://doi.org/10.1016/0005-2795(75)90109-9), [Fawcett (2006)](https://doi.org/10.1016/j.patrec.2005.10.010), [Sokolova e Lapalme (2009)](https://doi.org/10.1016/j.ipm.2009.03.002), [Saito e Rehmsmeier (2015)](https://doi.org/10.1371/journal.pone.0118432), [Chicco e Jurman (2020)](https://doi.org/10.1186/s12864-019-6413-7).
