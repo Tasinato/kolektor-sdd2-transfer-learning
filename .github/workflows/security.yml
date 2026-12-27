@@ -108,7 +108,7 @@ jobs:
 
       - name: Dependency audit
         if: always()
-        run: pip-audit -r requirements-infra.txt
+        run: python security/audit_dependencies.py
 
   notebook-policy:
     runs-on: ubuntu-latest
