@@ -39,3 +39,15 @@ Cada linha mostra a imagem, a máscara oficial sobreposta e as regiões associad
 ![Grad-CAM e máscaras de referência](gradcam.png)
 
 Imagens adaptadas do [KolektorSDD2](https://www2.vicos.si/resources/kolektorsdd2/), ViCoS Lab e Kolektor Group, sob [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+
+## Auditoria complementar sem retreinamento
+
+| Modelo | Especificidade | MCC |
+|---|---:|---:|
+| A · CNN do zero | 100.00% | 0.0000 |
+| B · VGG16 congelada | 95.30% | 0.6439 |
+| C · VGG16 do zero | 94.30% | 0.5758 |
+
+Execute somente a seção 9 do notebook: cálculo em Python puro, testes de casos extremos, validação com Scikit-learn e gráfico complementar com Matplotlib. Não requer GPU, dataset ou retreinamento. As métricas originais, incluindo AP, permanecem inalteradas. Precisão e MCC indefinidos recebem zero por convenção.
+
+Referências: [Matthews (1975)](https://doi.org/10.1016/0005-2795(75)90109-9), [Fawcett (2006)](https://doi.org/10.1016/j.patrec.2005.10.010), [Sokolova e Lapalme (2009)](https://doi.org/10.1016/j.ipm.2009.03.002), [Saito e Rehmsmeier (2015)](https://doi.org/10.1371/journal.pone.0118432), [Chicco e Jurman (2020)](https://doi.org/10.1186/s12864-019-6413-7).
