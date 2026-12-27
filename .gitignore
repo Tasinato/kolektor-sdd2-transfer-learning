@@ -1,6 +1,6 @@
 # Dados locais e arquivos baixados
 data/
-datasets/
+/datasets/
 DataSetsNaval/
 KolektorSDD2/
 *.zip
