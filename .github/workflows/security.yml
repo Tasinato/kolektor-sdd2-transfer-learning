@@ -1,0 +1,48 @@
+name: IndustrialVision AI Security
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gitleaks history scan
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.24.3 git /repo --redact=100 --log-opts="--all" --no-banner
+      - name: TruffleHog offline verification disabled
+        if: always()
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" trufflesecurity/trufflehog:3.88.23 git file:///repo --no-verification --results=unverified,unknown --fail --json > /tmp/trufflehog.json 2>/tmp/trufflehog.stderr || { echo "TruffleHog findings or execution failure (details withheld)"; exit 1; }
+  code-and-dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install scanners
+        run: python -m pip install bandit==1.8.3 pip-audit==2.9.0
+      - name: Bandit
+        run: bandit -r src -ll -ii
+      - name: Dependency audit
+        if: always()
+        run: pip-audit -r requirements-infra.txt
+  notebook-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python security/scan_notebooks.py
