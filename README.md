@@ -12,3 +12,6 @@ Cálculo em Python puro de sensibilidade, especificidade, acurácia, precisão e
 - [Investigação profissional na main](https://github.com/Tasinato/kolektor-sdd2-transfer-learning/tree/main): aplicação integrada das demais aulas, com balanceamento, validação cruzada, Optuna, análise estatística e MLflow, ainda em validação.
 
 Os notebooks de treinamento anteriores permanecem apenas como registros históricos. Para este desafio, execute exclusivamente o notebook de métricas.
+
+## Comparação entre datasets
+O notebook compara agora os resultados históricos de Cats vs. Dogs (500 gatos e 500 cães) e KolektorSDD2 (894 normais e 110 defeitos), com matrizes absolutas e normalizadas, métricas individuais e erros. Full Fine-Tuning disponível apenas em Cats vs. Dogs. Não há novo treinamento.
