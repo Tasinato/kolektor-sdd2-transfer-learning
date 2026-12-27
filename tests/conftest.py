@@ -59,3 +59,16 @@ def synthetic_dataset(infra_paths: dict[str, Path]) -> tuple[Path, list[tuple[Pa
         Image.new("RGB", (32, 32), color=rgb).save(img_path, format="PNG")
         records.append((img_path, class_name, split_origin, None))
     return ds_dir, records
+
+
+@pytest.fixture(autouse=True)
+def forbid_imagemath_during_tests(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Detect ImageMath evaluation in exercised test paths, including indirect calls."""
+    from PIL import ImageMath
+
+    def blocked(*args: object, **kwargs: object) -> None:
+        pytest.fail("ImageMath evaluation requires review of GHSA-rr9w-vmjp-9cg9")
+
+    for name in ("eval", "unsafe_eval", "lambda_eval"):
+        if hasattr(ImageMath, name):
+            monkeypatch.setattr(ImageMath, name, blocked)
