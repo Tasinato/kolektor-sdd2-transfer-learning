@@ -59,3 +59,26 @@ def test_corrupted_sqlite_detected(tmp_path: Path) -> None:
     ok, detail = integrity_check(bad_db)
     assert ok is False
     assert "error" in detail or "not a database" in detail.lower()
+
+
+def test_row_count_handles_quoted_and_sql_like_table_names(tmp_path: Path) -> None:
+    from industrial_vision.db import _db_row_count_total
+
+    db_path = tmp_path / "quoted.db"
+    names = ['normal', 'with " quote', 'x"; DROP TABLE normal; --']
+    with sqlite3.connect(db_path) as conn:
+        for index, name in enumerate(names):
+            quoted = '"' + name.replace('"', '""') + '"'
+            conn.execute("CREATE TABLE " + quoted + " (value INTEGER)")
+            conn.executemany("INSERT INTO " + quoted + " VALUES (?)", [(i,) for i in range(index + 1)])
+    assert _db_row_count_total(db_path) == 6
+    with sqlite3.connect(db_path) as conn:
+        assert conn.execute("SELECT COUNT(*) FROM normal").fetchone()[0] == 1
+
+
+def test_row_count_empty_database(tmp_path: Path) -> None:
+    from industrial_vision.db import _db_row_count_total
+
+    db_path = tmp_path / "empty.db"
+    sqlite3.connect(db_path).close()
+    assert _db_row_count_total(db_path) == 0
