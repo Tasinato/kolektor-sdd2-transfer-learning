@@ -1,30 +1,14 @@
-# Transfer Learning — Entrega DIO
+# DIO — Cálculo de Métricas de Avaliação de Aprendizado
 
 **Rafael Tasinato**
 
-Branch exclusiva para a entrega do desafio de Transfer Learning, com escopo didático e resultados históricos preservados.
+[Notebook de entrega](Entrega_DIO_Metricas_Avaliacao.ipynb) · [Abrir no Colab](https://colab.research.google.com/github/Tasinato/kolektor-sdd2-transfer-learning/blob/entrega-dio/Entrega_DIO_Metricas_Avaliacao.ipynb)
 
-## Notebook de entrega
+Cálculo em Python puro de sensibilidade, especificidade, acurácia, precisão e F1, com validação scikit-learn, gráficos, Balanced Accuracy e MCC. Utiliza resultados históricos do KolektorSDD2; não requer GPU nem retreinamento. A CNN obteve 89,04% de acurácia sem detectar defeitos; a VGG16 congelada detectou 79/110.
 
-- [Notebook com código e resultados](Entrega_DIO_Transfer_Learning.ipynb)
-- [Abrir no Google Colab](https://colab.research.google.com/github/Tasinato/kolektor-sdd2-transfer-learning/blob/entrega-dio/Entrega_DIO_Transfer_Learning.ipynb)
+## Continuidade da formação
 
-## Objetivo
+- [Entrega 1 — Transfer Learning (Cats vs. Dogs)](https://github.com/Tasinato/cats-vs-dogs-transfer-learning/tree/main).
+- [Investigação profissional na main](https://github.com/Tasinato/kolektor-sdd2-transfer-learning/tree/main): aplicação integrada das demais aulas, com balanceamento, validação cruzada, Optuna, análise estatística e MLflow, ainda em validação.
 
-Comparar CNN treinada do zero, VGG16 pré-treinada no ImageNet com base congelada (Feature Extraction) e VGG16 treinada do zero na classificação de defeitos superficiais do KolektorSDD2.
-
-## Resultados históricos
-
-| Modelo | Acurácia | Recall de defeitos | Defeitos detectados |
-|---|---:|---:|---:|
-| CNN do zero | 89,04% | 0,00% | 0/110 |
-| VGG16 congelada | 92,73% | 71,82% | 79/110 |
-| VGG16 do zero | 91,24% | 66,36% | 73/110 |
-
-A VGG16 congelada detectou seis defeitos a mais, gerou nove falsos positivos a menos e reduziu o tempo de treinamento em 33,6% frente à VGG16 do zero. Resultados de uma execução histórica, sem inferência confirmatória.
-
-## Continuidade: investigação profissional
-
-A [branch main](https://github.com/Tasinato/kolektor-sdd2-transfer-learning/tree/main) mantém a investigação ampliada, colocando conteúdos complementares das aulas em prática: métricas de classificação, desbalanceamento, augmentation, validação cruzada, Optuna, análise estatística, GPU e MLflow. [Consultar notebook de investigação](https://github.com/Tasinato/kolektor-sdd2-transfer-learning/blob/main/KolektorSDD2_DIO_Comparativo.ipynb). As extensões ainda requerem validação em execução.
-
-Esta branch não pretende substituir a investigação nem apresentar resultados ainda não obtidos. O notebook original permanece como registro histórico.
+Os notebooks de treinamento anteriores permanecem apenas como registros históricos. Para este desafio, execute exclusivamente o notebook de métricas.
