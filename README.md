@@ -65,3 +65,10 @@ A comparação entre B e C altera a inicialização e o congelamento da base ao 
 Execute somente a seção 9 do notebook: cálculo em Python puro, testes de casos extremos, validação com Scikit-learn e gráfico complementar com Matplotlib. Não requer GPU, dataset ou retreinamento. As métricas originais, incluindo AP, permanecem inalteradas. Precisão e MCC indefinidos recebem zero por convenção.
 
 Referências: [Matthews (1975)](https://doi.org/10.1016/0005-2795(75)90109-9), [Fawcett (2006)](https://doi.org/10.1016/j.patrec.2005.10.010), [Sokolova e Lapalme (2009)](https://doi.org/10.1016/j.ipm.2009.03.002), [Saito e Rehmsmeier (2015)](https://doi.org/10.1371/journal.pone.0118432), [Chicco e Jurman (2020)](https://doi.org/10.1186/s12864-019-6413-7).
+
+
+## Protocolo experimental ampliado
+
+As métricas acima são históricas (T4), não resultados da configuração atual. O notebook inclui preflight obrigatório, autorização desativada por padrão, teste sintético de integração, CV estratificada, controles independentes de augmentation e pesos, resolução configurável, Optuna SQLite com pruning e timeout, predições por imagem, seleção final opcional por AP média e exportação ZIP. O teste oficial já foi consultado; comparações são exploratórias. A retomada requer restaurar a pasta da execução; não retoma épocas interrompidas. O arquivo requirements-lock.txt registra versões instaladas, não impõe versões previamente validadas. Nenhum novo resultado foi produzido.
+
+Referências: [Lemaître et al.](https://jmlr.org/papers/v18/16-365.html), [Akiba et al.](https://doi.org/10.1145/3292500.3330701), [Virtanen et al.](https://doi.org/10.1038/s41592-019-0686-2), [Varma e Simon](https://doi.org/10.1186/1471-2105-7-91), [MLflow](https://mlflow.org/docs/latest/).
