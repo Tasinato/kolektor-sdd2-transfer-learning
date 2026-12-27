@@ -2,7 +2,7 @@
 
 **Rafael Tasinato**
 
-[Notebook de entrega](Entrega_DIO_Metricas_Avaliacao.ipynb) · [Abrir no Colab](https://colab.research.google.com/github/Tasinato/kolektor-sdd2-transfer-learning/blob/entrega-dio/Entrega_DIO_Metricas_Avaliacao.ipynb)
+[Notebook de entrega](Metricas_Avaliacao_Cats_vs_Dogs_KolektorSDD2.ipynb) · [Abrir no Colab](https://colab.research.google.com/github/Tasinato/kolektor-sdd2-transfer-learning/blob/entrega-dio/Metricas_Avaliacao_Cats_vs_Dogs_KolektorSDD2.ipynb)
 
 Cálculo em Python puro de sensibilidade, especificidade, acurácia, precisão e F1, com validação scikit-learn, gráficos, Balanced Accuracy e MCC. Utiliza resultados históricos do KolektorSDD2; não requer GPU nem retreinamento. A CNN obteve 89,04% de acurácia sem detectar defeitos; a VGG16 congelada detectou 79/110.
 
