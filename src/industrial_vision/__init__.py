@@ -11,6 +11,7 @@ from .db import (
     restore_database,
     sha256_file,
 )
+from .native_backends import bootstrap_mlflow_storage, bootstrap_optuna_storage
 from .augmentation import (
     AugmentationConfig,
     AugmentationRecord,
@@ -29,6 +30,8 @@ __all__ = [
     "apply_offline_augmentation",
     "apply_transform_deterministic",
     "backup_database",
+    "bootstrap_mlflow_storage",
+    "bootstrap_optuna_storage",
     "default_config",
     "integrity_check",
     "provision_databases",
