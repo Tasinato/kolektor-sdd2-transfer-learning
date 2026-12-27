@@ -1,55 +1,30 @@
-# Transfer Learning para detecção de defeitos superficiais
+# Transfer Learning — Entrega DIO
 
-**Rafael Tasinato** · [GitHub](https://github.com/Tasinato) · Desafio de Transfer Learning da DIO
+**Rafael Tasinato**
 
-A VGG16 pré-treinada no ImageNet com a base congelada identificou **79 dos 110 defeitos** do teste oficial do KolektorSDD2. Em comparação com a mesma arquitetura treinada do zero, detectou seis defeitos a mais, gerou nove alarmes falsos a menos e reduziu o tempo de treinamento em 33,6%.
+Branch exclusiva para a entrega do desafio de Transfer Learning, com escopo didático e resultados históricos preservados.
 
-[Notebook executado](KolektorSDD2_DIO_Comparativo.ipynb) · [Resultados detalhados](results/README.md) · [Métricas em CSV](results/metricas.csv)
+## Notebook de entrega
 
-## Como os modelos se comparam?
+- [Notebook com código e resultados](Entrega_DIO_Transfer_Learning.ipynb)
+- [Abrir no Google Colab](https://colab.research.google.com/github/Tasinato/kolektor-sdd2-transfer-learning/blob/entrega-dio/Entrega_DIO_Transfer_Learning.ipynb)
 
-| Modelo | Acurácia | AP | Recall de defeitos | F1 de defeitos | Treino |
-|---|---:|---:|---:|---:|---:|
-| A · CNN do zero | 89,04% | 39,19% | 0,00% | 0,00% | 147,7 s |
-| B · VGG16 congelada | **92,73%** | **74,77%** | **71,82%** | **68,40%** | 353,3 s |
-| C · VGG16 do zero | 91,24% | 69,88% | 66,36% | 62,39% | 532,0 s |
+## Objetivo
 
-A CNN classificou todas as imagens como sem defeito. Como 894 das 1.004 imagens pertencem a essa classe, a acurácia de 89,04% esconde a perda de todos os defeitos. Por isso, a avaliação prioriza o recall, que mede a fração de defeitos identificados, e a precisão média (AP), que resume a relação entre precisão e recall ao variar o limiar.
+Comparar CNN treinada do zero, VGG16 pré-treinada no ImageNet com base congelada (Feature Extraction) e VGG16 treinada do zero na classificação de defeitos superficiais do KolektorSDD2.
 
-![Curvas de precisão e recall dos três modelos](results/precisao_recall.png)
+## Resultados históricos
 
-## Dados e protocolo
-
-O desafio substitui o exemplo de gatos e cachorros pela classificação de imagens industriais em duas classes, com e sem defeito. As máscaras oficiais determinam os rótulos e servem de referência visual para o Grad-CAM. As redes recebem apenas as imagens.
-
-| Conjunto | Sem defeito | Com defeito | Total |
+| Modelo | Acurácia | Recall de defeitos | Defeitos detectados |
 |---|---:|---:|---:|
-| Treino | 1.667 | 197 | 1.864 |
-| Validação | 418 | 49 | 467 |
-| Teste oficial | 894 | 110 | 1.004 |
+| CNN do zero | 89,04% | 0,00% | 0/110 |
+| VGG16 congelada | 92,73% | 71,82% | 79/110 |
+| VGG16 do zero | 91,24% | 66,36% | 73/110 |
 
-A divisão estratificada de treino e validação usou a semente 42. A auditoria excluiu da seleção uma cópia da imagem 10301 e sua máscara, ambas idênticas aos originais. A verificação por SHA-256 não encontrou imagens idênticas entre os conjuntos.
+A VGG16 congelada detectou seis defeitos a mais, gerou nove falsos positivos a menos e reduziu o tempo de treinamento em 33,6% frente à VGG16 do zero. Resultados de uma execução histórica, sem inferência confirmatória.
 
-- Imagens RGB de 224 × 224 pixels com proporção preservada e preenchimento.
-- Aumento de dados e cálculo dos pesos das classes restritos ao treino.
-- Adam com taxa inicial de 0,0001, lotes de 16 imagens e dropout de 0,3.
-- Até 50 épocas, redução da taxa após três épocas sem melhora e parada após dez. A menor perda de validação define os pesos usados no teste.
+## Continuidade: investigação profissional
 
-## Como reproduzir no Google Colab
+A [branch main](https://github.com/Tasinato/kolektor-sdd2-transfer-learning/tree/main) mantém a investigação ampliada, colocando conteúdos complementares das aulas em prática: métricas de classificação, desbalanceamento, augmentation, validação cruzada, Optuna, análise estatística, GPU e MLflow. [Consultar notebook de investigação](https://github.com/Tasinato/kolektor-sdd2-transfer-learning/blob/main/KolektorSDD2_DIO_Comparativo.ipynb). As extensões ainda requerem validação em execução.
 
-1. Para consultar os resultados, abra o notebook executado no GitHub. As saídas estão incorporadas.
-2. Para uma nova execução, importe o arquivo .ipynb no [Colab](https://colab.research.google.com/), selecione uma GPU e mantenha INCLUIR_D desativado.
-3. Execute as células em ordem. O notebook baixa o ZIP oficial e salva os resultados em `/content/KolektorSDD2/DIO_comparativo`. Baixe os arquivos desejados antes de encerrar a sessão.
-
-A versão pública usa o armazenamento temporário do Colab. As métricas e os gráficos vêm da execução original, com os caminhos privados removidos das saídas.
-
-A execução registrada usou uma NVIDIA T4 e TensorFlow 2.22.0. O tempo varia conforme o ambiente.
-
-## Limites e fontes
-
-A comparação entre B e C altera a inicialização e o congelamento da base ao mesmo tempo. O experimento opcional D permitiria comparar as inicializações com ambas as bases treináveis. Esta execução usou uma única semente e o teste oficial já havia sido consultado anteriormente. A aplicação em outra linha industrial exigiria validação independente.
-
-- Božič, Tabernik e Skočaj (2021). [KolektorSDD2, ViCoS Lab e Kolektor Group](https://www2.vicos.si/resources/kolektorsdd2/). Dados e exemplos visuais sob [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). As imagens de exemplo foram redimensionadas e receberam sobreposições para análise.
-- Simonyan e Zisserman (2015). [VGG16](https://arxiv.org/abs/1409.1556).
-- Selvaraju et al. (2017). [Grad-CAM](https://doi.org/10.1109/ICCV.2017.74).
-- [Tutorial de Transfer Learning indicado pela DIO](https://github.com/kylemath/ml4a-guides/blob/master/notebooks/transfer-learning.ipynb).
+Esta branch não pretende substituir a investigação nem apresentar resultados ainda não obtidos. O notebook original permanece como registro histórico.
