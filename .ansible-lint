@@ -1,0 +1,10 @@
+---
+profile: production
+skip_list:
+  - yaml[line-length]
+  - name[template]
+warn_list:
+  - command-instead-of-module
+exclude_paths:
+  - .github/
+  - tests/

@@ -6,6 +6,17 @@ KolektorSDD2/
 *.zip
 *.tar.gz
 
+# Bancos de dados ativos, backups locais e locks
+*.db
+*.db-wal
+*.db-shm
+*.db.part
+*.lock
+*.sha256
+databases/
+backups/
+backup_manifest.json
+
 # Pesos e checkpoints
 *.keras
 *.h5
@@ -24,9 +35,11 @@ venv/
 .env.*
 !.env.example
 
-# Arquivos temporários / credenciais
+# Arquivos temporários / credenciais / estado Ansible
 .DS_Store
 Thumbs.db
 *.log
+*.retry
 credentials.json
 token.json
+preflight_report.json

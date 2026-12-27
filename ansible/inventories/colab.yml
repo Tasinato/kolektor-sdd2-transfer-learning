@@ -1,0 +1,9 @@
+all:
+  hosts:
+    colab_vm:
+      ansible_connection: local
+      ansible_python_interpreter: "{{ ansible_playbook_python }}"
+      drive_root: "{{ lookup('env', 'IV_DRIVE_ROOT') | default('/content/drive/MyDrive/MachineLearning', true) }}"
+      local_db_dir: "{{ lookup('env', 'IV_LOCAL_DB_DIR') | default('/content/databases', true) }}"
+      local_cache_dir: "{{ lookup('env', 'IV_LOCAL_CACHE_DIR') | default('/content/data_cache', true) }}"
+      install_python_deps: true

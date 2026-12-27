@@ -1,0 +1,67 @@
+name: IndustrialVision AI CI
+
+on:
+  push:
+    branches:
+      - main
+      - feat/cloud-dataset-infrastructure
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  infra-checks:
+    name: Pytest, Ansible Lint & Notebook Validation
+    runs-on: ubuntu-latest
+    env:
+      IV_DRIVE_ROOT: /tmp/iv_ci_drive/MachineLearning
+      IV_LOCAL_DB_DIR: /tmp/iv_ci_databases
+      IV_LOCAL_CACHE_DIR: /tmp/iv_ci_cache
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-infra.txt
+
+      - name: Install infrastructure and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-infra.txt
+
+      - name: Run Ansible Lint
+        working-directory: ansible
+        run: |
+          ansible-lint -c ../.ansible-lint .
+
+      - name: Run Pytest suite (synthetic data only)
+        run: |
+          pytest -v
+
+      - name: Static notebook validation
+        run: |
+          python - << 'EOF'
+          import ast
+          from pathlib import Path
+          import nbformat
+
+          for nb_path in sorted(Path(".").glob("*.ipynb")):
+              nb = nbformat.read(nb_path, as_version=4)
+              nbformat.validate(nb)
+              code_cells = [c for c in nb.cells if c.cell_type == "code"]
+              for idx, cell in enumerate(code_cells):
+                  src = cell.source
+                  cleaned = "\n".join(
+                      line for line in src.splitlines()
+                      if not line.lstrip().startswith(("!", "%"))
+                  )
+                  ast.parse(cleaned, filename=f"{nb_path.name}:cell_{idx}")
+              print(f"OK: {nb_path.name} ({len(nb.cells)} cells, {len(code_cells)} code)")
+          EOF

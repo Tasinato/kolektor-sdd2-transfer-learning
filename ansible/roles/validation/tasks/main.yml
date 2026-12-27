@@ -1,0 +1,37 @@
+---
+- name: Verify all required Drive directories exist
+  ansible.builtin.stat:
+    path: "{{ drive_root }}/{{ item }}"
+  loop: "{{ required_drive_subdirs }}"
+  register: validation_dir_stats
+
+- name: Assert every required directory exists
+  ansible.builtin.assert:
+    that:
+      - item.stat.exists
+      - item.stat.isdir
+    fail_msg: "Missing required directory: {{ item.item }}"
+  loop: "{{ validation_dir_stats.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+
+- name: Run PRAGMA integrity_check on all active SQLite databases
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - -c
+      - >-
+        import json, sys;
+        from pathlib import Path;
+        sys.path.insert(0, '{{ src_dir }}');
+        from industrial_vision.db import integrity_check;
+        ok, detail = integrity_check(Path('{{ local_db_dir }}/{{ item }}.db'));
+        assert ok, f'Integrity check failed for {{ item }}.db: {detail}';
+        print(json.dumps({'db': '{{ item }}', 'ok': ok, 'detail': detail}))
+  loop: "{{ sqlite_db_names }}"
+  changed_when: false
+  register: validation_db_integrity_checks
+
+- name: Confirm infrastructure validation succeeded
+  ansible.builtin.debug:
+    msg: "Infrastructure validation passed for {{ required_drive_subdirs | length }} directories and {{ sqlite_db_names | length }} SQLite databases."

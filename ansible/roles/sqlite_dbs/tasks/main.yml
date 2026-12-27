@@ -1,0 +1,23 @@
+---
+- name: Provision SQLite databases, restore backups if missing, and apply migrations
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - -c
+      - >-
+        import json, sys;
+        from pathlib import Path;
+        sys.path.insert(0, '{{ src_dir }}');
+        from industrial_vision.db import provision_databases;
+        res = provision_databases(Path('{{ local_db_dir }}'), Path('{{ sql_dir }}'), Path('{{ db_backup_dir }}'));
+        print(json.dumps(res, ensure_ascii=False))
+  register: sqlite_dbs_provision_result
+  changed_when: >-
+    (sqlite_dbs_provision_result.stdout | from_json).values()
+    | selectattr('newly_applied', 'truthy') | list | length > 0
+    or (sqlite_dbs_provision_result.stdout | from_json).values()
+    | selectattr('restored_from_backup', 'equalto', true) | list | length > 0
+
+- name: Report SQLite provisioning status
+  ansible.builtin.debug:
+    var: sqlite_dbs_provision_result.stdout | from_json

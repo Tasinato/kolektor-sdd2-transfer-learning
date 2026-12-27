@@ -1,0 +1,36 @@
+---
+project_name: industrial_vision_ai
+repo_root: "{{ playbook_dir }}/../.."
+sql_dir: "{{ repo_root }}/sql"
+src_dir: "{{ repo_root }}/src"
+db_backup_dir: "{{ drive_root }}/databases"
+backup_retention: 10
+
+required_drive_subdirs:
+  - datasets/kolektor_sdd2/raw
+  - datasets/kolektor_sdd2/interim
+  - datasets/kolektor_sdd2/processed
+  - datasets/kolektor_sdd2/augmented
+  - datasets/kolektor_sdd2/manifests
+  - datasets/kolektor_sdd2/splits
+  - datasets/kolektor_sdd2/metadata
+  - datasets/cats_vs_dogs
+  - databases
+  - experiments
+  - models
+  - checkpoints
+  - reports
+  - backups
+  - logs
+
+sqlite_db_names:
+  - datasets
+  - optuna
+  - mlflow
+
+infra_python_packages:
+  - Pillow
+  - PyYAML
+  - numpy
+  - pandas
+  - pytest

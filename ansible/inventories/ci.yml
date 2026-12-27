@@ -1,0 +1,9 @@
+all:
+  hosts:
+    ci_runner:
+      ansible_connection: local
+      ansible_python_interpreter: "{{ ansible_playbook_python }}"
+      drive_root: "{{ lookup('env', 'IV_DRIVE_ROOT') | default('/tmp/iv_ci_drive/MachineLearning', true) }}"
+      local_db_dir: "{{ lookup('env', 'IV_LOCAL_DB_DIR') | default('/tmp/iv_ci_databases', true) }}"
+      local_cache_dir: "{{ lookup('env', 'IV_LOCAL_CACHE_DIR') | default('/tmp/iv_ci_cache', true) }}"
+      install_python_deps: false

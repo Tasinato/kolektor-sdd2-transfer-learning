@@ -1,0 +1,32 @@
+---
+- name: Restore SQLite databases from persistent Drive backups
+  hosts: all
+  gather_facts: false
+  vars_files:
+    - ../group_vars/all.yml
+  tasks:
+    - name: Restore each SQLite database if a valid backup exists
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_playbook_python }}"
+          - -c
+          - >-
+            import json, sys;
+            from pathlib import Path;
+            sys.path.insert(0, '{{ src_dir }}');
+            from industrial_vision.db import restore_database;
+            res = restore_database('{{ item }}', Path('{{ db_backup_dir }}'), Path('{{ local_db_dir }}/{{ item }}.db'));
+            print(json.dumps(res, ensure_ascii=False))
+      loop: "{{ sqlite_db_names }}"
+      register: restore_results
+      changed_when: >-
+        restore_results.results | default([])
+        | selectattr('stdout', 'defined')
+        | map(attribute='stdout')
+        | map('from_json')
+        | selectattr('restored', 'equalto', true)
+        | list | length > 0
+
+    - name: Display restore summary
+      ansible.builtin.debug:
+        msg: "Restore check completed for {{ sqlite_db_names | join(', ') }}."
