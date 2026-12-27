@@ -115,7 +115,11 @@ def _db_row_count_total(db_path: Path) -> int:
     try:
         total = 0
         for table in tables:
-            total += int(conn.execute(f'SELECT COUNT(*) FROM "{table}";').fetchone()[0])
+            # SQLite placeholders bind values, not identifiers. Quote each schema name.
+            if "\x00" in table:
+                raise ValueError("Invalid SQLite table name")
+            quoted_table = '"' + table.replace('"', '""') + '"'
+            total += int(conn.execute(f"SELECT COUNT(*) FROM {quoted_table};").fetchone()[0])  # nosec B608 - escaped SQLite identifier
         return total
     finally:
         conn.close()
