@@ -69,7 +69,19 @@ jobs:
                   if not re.fullmatch(r"[0-9a-fA-F]{40}", commit):
                       commit = "unknown"
 
-                  print(f"Finding {count + 1}: detector={detector}, commit={commit}")
+                  # Only display known repository paths; never print raw scanner values.
+                  import subprocess
+                  known_paths = set(subprocess.check_output(
+                      ["git", "ls-files", "-z"], text=True
+                  ).split("\0"))
+                  known_paths.add("Entrega_DIO_Transfer_Learning.ipynb")
+                  filename = meta.get("file", "")
+                  if not isinstance(filename, str) or filename not in known_paths or not re.fullmatch(r"[A-Za-z0-9_./-]{1,160}", filename):
+                      filename = "unlisted"
+                  line_number = meta.get("line", 0)
+                  if not isinstance(line_number, int) or not 0 < line_number < 10000000:
+                      line_number = 0
+                  print(f"Finding {count + 1}: detector={detector}, commit={commit}, file={filename}, line={line_number}")
                   count += 1
               except (ValueError, TypeError, AttributeError):
                   invalid = True
