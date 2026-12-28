@@ -17,8 +17,12 @@ e o [guia técnico](../docs/portfolio.md).
 
 ## Auditoria de experimentos
 
-O notebook auxiliar de auditoria consulta os registros privados
-do MLflow, Optuna e SQLite para identificar cenários concluídos,
-incompletos e possíveis lacunas.
+[Notebook de auditoria](IndustrialVision_Auditoria_Colab.ipynb) ·
+[Abrir no Google Colab](https://colab.research.google.com/github/Tasinato/kolektor-sdd2-transfer-learning/blob/main/notebooks/IndustrialVision_Auditoria_Colab.ipynb)
 
+O notebook consulta os registros privados do MLflow, Optuna e SQLite,
+verifica a integridade dos backups e gera um relatório de cobertura
+dos experimentos.
+
+A auditoria não inicia treinamentos nem modifica os pesos finais.
 Bancos, checkpoints e credenciais permanecem privados.
