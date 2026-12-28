@@ -1,0 +1,12 @@
+---
+- name: Provision IndustrialVision AI cloud-first infrastructure
+  hosts: all
+  gather_facts: false
+  vars_files:
+    - ../group_vars/all.yml
+  roles:
+    - role: drive_structure
+    - role: python_deps
+    - role: sqlite_dbs
+    - role: dataset_integrity
+    - role: validation

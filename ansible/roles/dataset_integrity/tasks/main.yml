@@ -1,0 +1,36 @@
+---
+- name: Check KolektorSDD2 raw directory status
+  ansible.builtin.stat:
+    path: "{{ drive_root }}/datasets/kolektor_sdd2/raw"
+  register: dataset_integrity_raw_stat
+
+- name: Assert raw directory is present and accessible
+  ansible.builtin.assert:
+    that:
+      - dataset_integrity_raw_stat.stat.exists
+      - dataset_integrity_raw_stat.stat.isdir
+    fail_msg: "KolektorSDD2 raw directory is missing at {{ drive_root }}/datasets/kolektor_sdd2/raw"
+
+- name: Run catalog integrity check against registered files
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - -c
+      - >-
+        import json, sys;
+        from pathlib import Path;
+        sys.path.insert(0, '{{ src_dir }}');
+        from industrial_vision.db import connect_sqlite;
+        from industrial_vision.dataset_pipeline import verify_dataset_integrity;
+        db = Path('{{ local_db_dir }}/datasets.db');
+        conn = connect_sqlite(db);
+        rows = conn.execute('SELECT dataset_id, name, relative_root FROM datasets;').fetchall();
+        conn.close();
+        out = {r['name']: verify_dataset_integrity(db, int(r['dataset_id']), Path('{{ drive_root }}') / r['relative_root']) for r in rows};
+        print(json.dumps(out, ensure_ascii=False))
+  register: dataset_integrity_result
+  changed_when: false
+
+- name: Display dataset integrity summary
+  ansible.builtin.debug:
+    var: dataset_integrity_result.stdout | from_json

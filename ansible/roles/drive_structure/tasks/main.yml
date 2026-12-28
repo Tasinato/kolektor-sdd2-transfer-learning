@@ -1,0 +1,22 @@
+---
+- name: Ensure persistent Drive root directory exists
+  ansible.builtin.file:
+    path: "{{ drive_root }}"
+    state: directory
+    mode: "0700"
+
+- name: Ensure required Drive directory hierarchy exists
+  ansible.builtin.file:
+    path: "{{ drive_root }}/{{ item }}"
+    state: directory
+    mode: "0700"
+  loop: "{{ required_drive_subdirs }}"
+
+- name: Ensure local VM database and cache directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0700"
+  loop:
+    - "{{ local_db_dir }}"
+    - "{{ local_cache_dir }}"

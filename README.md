@@ -72,3 +72,23 @@ Referências: [Matthews (1975)](https://doi.org/10.1016/0005-2795(75)90109-9), [
 As métricas acima são históricas (T4), não resultados da configuração atual. O notebook inclui preflight obrigatório, autorização desativada por padrão, teste sintético de integração, CV estratificada, controles independentes de augmentation e pesos, resolução configurável, Optuna SQLite com pruning e timeout, predições por imagem, seleção final opcional por AP média e exportação ZIP. O teste oficial já foi consultado; comparações são exploratórias. A retomada requer restaurar a pasta da execução; não retoma épocas interrompidas. O arquivo requirements-lock.txt registra versões instaladas, não impõe versões previamente validadas. Nenhum novo resultado foi produzido.
 
 Referências: [Lemaître et al.](https://jmlr.org/papers/v18/16-365.html), [Akiba et al.](https://doi.org/10.1145/3292500.3330701), [Virtanen et al.](https://doi.org/10.1038/s41592-019-0686-2), [Varma e Simon](https://doi.org/10.1186/1471-2105-7-91), [MLflow](https://mlflow.org/docs/latest/).
+
+## Infraestrutura Cloud-First (IaC com Ansible, SQLite e CI/CD)
+
+A branch `feat/cloud-dataset-infrastructure` adiciona a camada completa de Engenharia de Dados e MLOps 100% em nuvem (Google Colab Pro + Google Drive + Ansible + SQLite + GitHub Actions), preservando integralmente os resultados históricos e sem modificar a branch `entrega-dio`.
+
+### Componentes implementados
+- **Ansible (`ansible/`):** inventários (`colab.yml`, `ci.yml`), 6 roles idempotentes (`drive_structure`, `python_deps`, `sqlite_dbs`, `dataset_integrity`, `db_backup`, `validation`) e playbooks (`site.yml`, `backup.yml`, `restore.yml`, `validate.yml`).
+- **Três bancos SQLite independentes (`sql/`, `src/industrial_vision/db.py`):** `datasets.db`, `optuna.db` e `mlflow.db` operando localmente em `/content/databases/` com backups consistentes via SQLite Backup API, `PRAGMA integrity_check`, SHA-256, migrações versionadas, lock de concorrência e proteção contra sobrescrita por bancos vazios/corrompidos.
+- **Pipeline de datasets (`src/industrial_vision/dataset_pipeline.py`):** catálogo, checagem de integridade, download condicional, preservação de originais, cache seletivo na VM e proveniência sem BLOBs.
+- **Data Augmentation (`src/industrial_vision/augmentation.py`):** modo `online` (padrão) e `offline` auditável com controles independentes para *class weights*, *oversampling* e *augmentation*, além de proteção automática contra *Data Leakage*.
+- **Notebook principal (`KolektorSDD2_DIO_Comparativo.ipynb`):** seção inicial **Fase 0 — Cloud Infrastructure as Code e Data Engineering** (etapas `0.1` a `0.12`).
+- **CI/CD (`.github/workflows/ci.yml`):** executa `ansible-lint`, `pytest` (com dados sintéticos e armazenamento temporário) e validação estática dos notebooks.
+- **Documentação técnica:** consulte [docs/architecture.md](docs/architecture.md) para o diagrama de arquitetura.
+
+### Execução rápida dos testes de infraestrutura (sem GPU / sem dados privados)
+```bash
+pip install -r requirements-infra.txt
+ansible-lint ansible/
+pytest -v
+```

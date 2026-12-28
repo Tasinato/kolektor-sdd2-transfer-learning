@@ -1,0 +1,20 @@
+---
+- name: Create consistent versioned SQLite backups with SHA-256
+  ansible.builtin.command:
+    argv:
+      - "{{ ansible_playbook_python }}"
+      - -c
+      - >-
+        import json, sys;
+        from pathlib import Path;
+        sys.path.insert(0, '{{ src_dir }}');
+        from industrial_vision.db import backup_database;
+        res = backup_database('{{ item }}', Path('{{ local_db_dir }}/{{ item }}.db'), Path('{{ db_backup_dir }}'), retention={{ backup_retention }});
+        print(json.dumps(res, ensure_ascii=False))
+  loop: "{{ sqlite_db_names }}"
+  register: db_backup_results
+  changed_when: true
+
+- name: Display backup manifest entries
+  ansible.builtin.debug:
+    msg: "Backed up {{ db_backup_results.results | length }} SQLite database(s) to {{ db_backup_dir }}"

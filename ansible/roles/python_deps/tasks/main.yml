@@ -1,0 +1,17 @@
+---
+- name: Install infrastructure Python dependencies when enabled
+  ansible.builtin.pip:
+    name: "{{ infra_python_packages }}"
+    executable: "{{ ansible_playbook_python }} -m pip"
+    state: present
+  when: install_python_deps | bool
+
+- name: Verify Python interpreter version
+  ansible.builtin.command:
+    cmd: "{{ ansible_playbook_python }} -c 'import sys; print(sys.version.split()[0])'"
+  register: python_deps_version_check
+  changed_when: false
+
+- name: Display verified Python version
+  ansible.builtin.debug:
+    msg: "Python interpreter verified: {{ python_deps_version_check.stdout }}"
