@@ -102,3 +102,13 @@ pytest -v
 A [avaliação final](docs/final-evaluation.md) compara os modelos congelados em 1.004 imagens. A VGG16 do zero obteve AP de 82,23% e F1 de 78,30%. A versão com transferência obteve recall de 80,00%. O teste já havia sido consultado anteriormente e os resultados são exploratórios.
 
 A seção 12 do notebook registra os resultados e verifica as métricas derivadas das matrizes sem GPU. As métricas históricas acima pertencem a outras execuções.
+
+## Git author identity
+
+Before creating commits or exporting Git bundles, configure the local Git author identity.
+
+Use git config --local to set the correct name and verified GitHub email.
+
+Verify with git var GIT_AUTHOR_IDENT.
+
+Preserve existing commits and release tags.
