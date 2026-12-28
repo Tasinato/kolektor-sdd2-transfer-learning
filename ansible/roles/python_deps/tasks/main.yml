@@ -2,7 +2,6 @@
 - name: Install infrastructure Python dependencies when enabled
   ansible.builtin.pip:
     name: "{{ infra_python_packages }}"
-    executable: "{{ ansible_playbook_python }} -m pip"
     state: present
   when: install_python_deps | bool
 

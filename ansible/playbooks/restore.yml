@@ -19,13 +19,7 @@
             print(json.dumps(res, ensure_ascii=False))
       loop: "{{ sqlite_db_names }}"
       register: restore_results
-      changed_when: >-
-        restore_results.results | default([])
-        | selectattr('stdout', 'defined')
-        | map(attribute='stdout')
-        | map('from_json')
-        | selectattr('restored', 'equalto', true)
-        | list | length > 0
+      changed_when: (restore_results.stdout | from_json).restored | bool
 
     - name: Display restore summary
       ansible.builtin.debug:
