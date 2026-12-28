@@ -6,6 +6,10 @@ A VGG16 pré-treinada no ImageNet com a base congelada identificou **79 dos 110 
 
 [Notebook executado](KolektorSDD2_DIO_Comparativo.ipynb) · [Resultados detalhados](results/README.md) · [Métricas em CSV](results/metricas.csv)
 
+## Explore o portfólio
+
+[Guia técnico do IndustrialVision AI](docs/portfolio.md) reúne o problema, os modelos, os resultados, a arquitetura de MLOps, IaC e DevSecOps e os passos para explorar o projeto.
+
 ## Como os modelos se comparam?
 
 | Modelo | Acurácia | AP | Recall de defeitos | F1 de defeitos | Treino |
