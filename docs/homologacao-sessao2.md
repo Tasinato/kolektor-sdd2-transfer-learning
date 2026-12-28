@@ -18,3 +18,22 @@ O módulo Ansible pip recebe os nomes dos pacotes e utiliza o interpretador conf
 8. Registrar resultados e versões em relatório privado no Drive. Não publicar credenciais, caminhos pessoais ou conteúdo dos bancos. Não iniciar treinamento.
 
 A sessão 1 usou uma instalação isolada com o papel de instalação desabilitado como contorno temporário. Esta sessão verifica o papel corrigido com instalação habilitada.
+
+## Resultado da sessão 2
+
+Commit validado em VM CPU nova do Colab: `ef4d3eff7b943ffc53812f7d1e41f05f939fd069`.
+
+| Verificação | Resultado |
+|---|---|
+| Ambiente isolado e pip check | Aprovado, Python 3.13.18 |
+| SHA-256 dos backups no manifesto | 3 de 3 |
+| Restauração de datasets, optuna e mlflow | 3 de 3 |
+| PRAGMA integrity_check | ok nos três bancos |
+| Comparação lógica SQLite com os backups | Igual nos três bancos |
+| python_deps com instalação habilitada | Duas execuções aprovadas |
+| Segunda execução do papel | changed=0 |
+| Teste de regressão do papel | 1 passed |
+
+A primeira tentativa expôs uma condição changed_when que referenciava stdout fora do escopo. A condição foi corrigida para usar o resultado registrado. A validação final usou outro diretório local vazio.
+
+O relatório detalhado foi salvo e relido na pasta privada de homologação do Drive. Nenhum treinamento foi iniciado. O ambiente executou Python 3.13.18, enquanto o projeto fixa Python 3.11 como alvo. A validação não comprova equivalência entre essas versões.
